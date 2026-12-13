@@ -571,9 +571,9 @@ button {
 /* Mode 2: WebRTC QR Wizard */
 .qr-box {
   background: #ffffff;
-  padding: 12px;
+  padding: 14px;
   border-radius: 16px;
-  max-width: 280px;
+  max-width: 330px;
   margin: 10px auto;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }

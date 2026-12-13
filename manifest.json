@@ -1,0 +1,20 @@
+{
+  "name": "Mesa Offline — Juegos de Mesa",
+  "short_name": "Mesa Offline",
+  "description": "Pila de juegos de mesa ligeros para jugar sin internet en uno o varios teléfonos.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

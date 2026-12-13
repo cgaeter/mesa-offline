@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v9';
+const CACHE_NAME = 'mesa-offline-v10';
 
 const APP_SHELL = [
   './',
@@ -27,7 +27,10 @@ const APP_SHELL = [
   './games/la-conquista/ui.js',
   './games/codigo-robado/index.js',
   './games/codigo-robado/rules.js',
-  './games/codigo-robado/ui.js'
+  './games/codigo-robado/ui.js',
+  './games/mercado-bolsillo/index.js',
+  './games/mercado-bolsillo/rules.js',
+  './games/mercado-bolsillo/ui.js'
 ];
 
 self.addEventListener('install', (event) => {

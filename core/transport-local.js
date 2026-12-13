@@ -38,9 +38,9 @@ export class PassAndPlayAdapter {
     return 'pass-and-play';
   }
 
-  async start(gameModule, { players }) {
+  async start(gameModule, { players, ...options }) {
     this.gameModule = gameModule;
-    this.state = gameModule.createInitialState(players);
+    this.state = gameModule.createInitialState(players, options);
     this.needsCurtain = Boolean(gameModule.hasPrivateInfo && this.state.meta.phase === 'playing');
     this._persist();
     this._emit();

@@ -828,5 +828,121 @@ button {
 .pc-c-purple.is-on { border-color: #a855f7; box-shadow: 0 0 16px rgba(168, 85, 247, 0.25); }
 .pc-c-orange.is-on { border-color: #f97316; box-shadow: 0 0 16px rgba(249, 115, 22, 0.25); }
 
+/* Game: La Conquista (Grilla 6x6) */
+.cq-board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 12px;
+  padding: 6px;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.cq-cell {
+  border-radius: 9px;
+  background: var(--surface);
+  border: 2px solid #263449;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  transition: transform 0.08s ease, border-color 0.12s ease;
+}
+
+.cq-cell:disabled {
+  cursor: default;
+}
+
+.cq-cell.cq-valid {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.cq-cell.cq-valid:active {
+  transform: scale(0.93);
+}
+
+.cq-cell.cq-selected {
+  border-style: solid;
+  border-color: #f8fafc;
+  background: rgba(56, 189, 248, 0.32);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.cq-cell.cq-wall {
+  background: #171e2c;
+  border-color: #334155;
+  opacity: 0.75;
+}
+
+.cq-cell.cq-lost {
+  background: #1c1018;
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+
+.cq-cell.cq-recent {
+  box-shadow: 0 0 0 2px #f8fafc;
+}
+
+.cq-p-cyan { background: rgba(56, 189, 248, 0.28); border-color: #38bdf8; }
+.cq-p-amber { background: rgba(245, 158, 11, 0.28); border-color: #f59e0b; }
+.cq-p-rose { background: rgba(244, 63, 94, 0.28); border-color: #f43f5e; }
+.cq-p-green { background: rgba(34, 197, 94, 0.28); border-color: #22c55e; }
+
+.cq-bid-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cq-stepper {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+}
+
+.cq-bid-display {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--warning);
+}
+
+.cq-report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cq-report-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+
 
 

@@ -6,7 +6,7 @@ import { isCameraQrSupported, startQrScanner } from './qr-scanner.js';
 import { openRulesModal, closeRulesModal } from './rules-modal.js';
 
 const AVATARS = ['🦊', '🐙', '🦉', '🐸', '🦁', '🐼'];
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v8';
 
 const appEl = document.getElementById('app');
 
@@ -207,7 +207,7 @@ async function startLocalGame() {
     renderPlaying();
   });
 
-  await adapter.start(game, { players });
+  await adapter.start(game, { players, difficulty: uiState.selectedDifficulty });
 }
 
 async function resumeSavedGame() {
@@ -457,6 +457,20 @@ function renderLobby() {
         </div>
       </div>
 
+      ${game.difficulties?.length ? `
+        <div class="panel">
+          <strong>Nivel de dificultad</strong>
+          <div class="diff-grid">
+            ${game.difficulties.map((d) => `
+              <button type="button" class="mode-option ${uiState.selectedDifficulty === d.id ? 'selected' : ''}" data-local-diff="${escapeHtml(d.id)}" style="padding: 10px 8px;">
+                <strong style="font-size: 0.9rem;">${escapeHtml(d.label)}</strong>
+                <span class="muted" style="font-size: 0.72rem;">${escapeHtml(d.desc)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
       <button type="button" class="btn btn-primary btn-block" id="btn-start-match" style="margin-top: auto; min-height: 56px; font-size: 1.05rem;">
         Comenzar partida
       </button>
@@ -524,6 +538,13 @@ function renderLobby() {
         uiState.playerNames.push(`Jugador ${uiState.playerNames.length + 1}`);
         renderLobby();
       }
+    });
+
+    appEl.querySelectorAll('[data-local-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        uiState.selectedDifficulty = btn.dataset.localDiff;
+        renderLobby();
+      });
     });
 
     document.getElementById('btn-start-match')?.addEventListener('click', startLocalGame);

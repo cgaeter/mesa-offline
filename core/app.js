@@ -6,7 +6,7 @@ import { isCameraQrSupported, startQrScanner } from './qr-scanner.js';
 import { openRulesModal, closeRulesModal } from './rules-modal.js';
 
 const AVATARS = ['🦊', '🐙', '🦉', '🐸', '🦁', '🐼'];
-const APP_VERSION = 'v10';
+const APP_VERSION = 'v11';
 
 const appEl = document.getElementById('app');
 

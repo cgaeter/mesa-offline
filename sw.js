@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v1';
+const CACHE_NAME = 'mesa-offline-v2';
 
 const APP_SHELL = [
   './',
@@ -6,9 +6,13 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon.svg',
   './styles/base.css',
+  './vendor/qr-gen.js',
   './core/app.js',
   './core/registry.js',
   './core/transport-local.js',
+  './core/transport-webrtc-qr.js',
+  './core/sdp-codec.js',
+  './core/qr-scanner.js',
   './core/rules-modal.js',
   './games/duelo-cartas/index.js',
   './games/duelo-cartas/rules.js',

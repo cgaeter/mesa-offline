@@ -6,6 +6,7 @@ import { isCameraQrSupported, startQrScanner } from './qr-scanner.js';
 import { openRulesModal, closeRulesModal } from './rules-modal.js';
 
 const AVATARS = ['🦊', '🐙', '🦉', '🐸', '🦁', '🐼'];
+const APP_VERSION = 'v7';
 
 const appEl = document.getElementById('app');
 
@@ -16,6 +17,9 @@ const uiState = {
   selectedDifficulty: 'normal',
   playerNames: ['Jugador 1', 'Jugador 2'],
   localName: 'Jugador 1',
+  updateStatus: '',
+  updateType: 'info',
+  checkingUpdate: false,
   adapter: null,
   unsubscribe: null,
   unsubscribeLobby: null,
@@ -41,11 +45,71 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
+let swRegistration = null;
+
 function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        swRegistration = reg;
+      }).catch(() => {});
     });
+  }
+}
+
+async function checkAndApplyUpdate() {
+  if (uiState.checkingUpdate) return;
+  if (!navigator.onLine) {
+    uiState.updateStatus = '✈️ Sin internet. Conéctate un momento para buscar actualizaciones.';
+    uiState.updateType = 'err';
+    renderLauncher();
+    return;
+  }
+
+  uiState.checkingUpdate = true;
+  uiState.updateStatus = 'Buscando nueva versión...';
+  uiState.updateType = 'info';
+  renderLauncher();
+
+  try {
+    const res = await fetch(`./sw.js?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('No se pudo consultar el servidor.');
+    const swText = await res.text();
+    const match = swText.match(/CACHE_NAME\s*=\s*['"]mesa-offline-(v\d+)['"]/);
+    const remoteVersion = match ? match[1] : null;
+
+    if (remoteVersion && remoteVersion === APP_VERSION) {
+      uiState.checkingUpdate = false;
+      uiState.updateStatus = `✅ Ya tienes la última versión (${APP_VERSION}).`;
+      uiState.updateType = 'ok';
+      renderLauncher();
+      return;
+    }
+
+    uiState.updateStatus = `⬇️ Nueva versión ${remoteVersion || ''} encontrada. Actualizando...`;
+    uiState.updateType = 'ok';
+    renderLauncher();
+
+    if (swRegistration) {
+      await swRegistration.update();
+    } else if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      await reg?.update();
+    }
+
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+
+    setTimeout(() => {
+      window.location.reload();
+    }, 600);
+  } catch {
+    uiState.checkingUpdate = false;
+    uiState.updateStatus = '⚠️ No se pudo comprobar actualizaciones. Intenta de nuevo.';
+    uiState.updateType = 'err';
+    renderLauncher();
   }
 }
 
@@ -256,13 +320,22 @@ function startQrGuest() {
 function renderLauncher() {
   const saved = getSavedSessionMeta();
   const savedGame = saved ? getGameById(saved.gameId) : null;
-  const onlineBadge = navigator.onLine ? '📶 En línea (Listo Offline)' : '✈️ Modo Offline activo';
+  const onlineBadge = navigator.onLine ? '📶 Online' : '✈️ Offline';
 
   appEl.innerHTML = `
     <div class="topbar">
-      <div class="topbar-title">🎲 Mesa Offline <span class="badge" style="font-size: 0.7rem;">v6</span></div>
-      <span class="badge badge-offline">${onlineBadge}</span>
+      <div class="topbar-title">🎲 Mesa Offline</div>
+      <span class="badge badge-offline" style="white-space: nowrap;">${onlineBadge}</span>
     </div>
+
+    <div class="version-bar">
+      <span class="muted" style="font-size: 0.85rem;">Versión instalada: <strong>${APP_VERSION}</strong></span>
+      <button type="button" class="btn btn-update" id="btn-check-update" ${uiState.checkingUpdate ? 'disabled' : ''}>
+        ${uiState.checkingUpdate ? '⏳ Revisando...' : '🔄 Actualizar'}
+      </button>
+    </div>
+
+    ${uiState.updateStatus ? `<div class="status-banner status-${uiState.updateType}" style="padding: 8px 12px; font-size: 0.84rem;">${escapeHtml(uiState.updateStatus)}</div>` : ''}
 
     <div class="hero">
       <h1>Juegos de Mesa</h1>
@@ -303,6 +376,7 @@ function renderLauncher() {
     `).join('')}
   `;
 
+  document.getElementById('btn-check-update')?.addEventListener('click', checkAndApplyUpdate);
   document.getElementById('btn-resume-session')?.addEventListener('click', resumeSavedGame);
   document.getElementById('btn-discard-session')?.addEventListener('click', () => {
     clearSavedSession();

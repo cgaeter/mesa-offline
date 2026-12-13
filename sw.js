@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v6';
+const CACHE_NAME = 'mesa-offline-v7';
 
 const APP_SHELL = [
   './',
@@ -48,6 +48,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith('/sw.js')) return;
 
   event.respondWith(
     caches.match(event.request).then((cached) => {

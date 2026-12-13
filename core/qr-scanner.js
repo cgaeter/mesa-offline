@@ -1,10 +1,10 @@
 // Lector de códigos QR con cámara 100% offline.
-// Usa BarcodeDetector nativo (Android Chrome) y soporta fallback a jsQR local si está presente.
+// Funciona en Android Chrome, iPhone Safari y PC usando jsQR local (./vendor/jsQR.js) + BarcodeDetector.
 
 export function isCameraQrSupported() {
   const hasCamera = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-  const hasDetector = typeof window.BarcodeDetector !== 'undefined' || typeof window.jsQR === 'function';
-  return hasCamera && hasDetector;
+  const hasDecoder = typeof window.jsQR === 'function' || typeof window.BarcodeDetector !== 'undefined';
+  return hasCamera && hasDecoder;
 }
 
 export async function startQrScanner(videoEl, { onCode, onError }) {
@@ -36,7 +36,7 @@ export async function startQrScanner(videoEl, { onCode, onError }) {
     videoEl.srcObject = stream;
     videoEl.setAttribute('playsinline', 'true');
     await videoEl.play();
-  } catch (err) {
+  } catch {
     stop();
     onError?.('No se pudo abrir la cámara. Verifica permisos o usa "Pegar código".');
     return { stop };
@@ -48,35 +48,47 @@ export async function startQrScanner(videoEl, { onCode, onError }) {
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let lastScanMs = 0;
 
-  const scanFrame = async () => {
+  const scanFrame = async (now) => {
     if (!active) return;
 
-    try {
-      if (videoEl.readyState >= 2) {
-        if (detector) {
-          const codes = await detector.detect(videoEl);
-          if (codes && codes.length > 0 && codes[0].rawValue) {
-            const value = codes[0].rawValue;
-            stop();
-            onCode?.(value);
-            return;
+    // Escanear ~10 veces por segundo para no sobrecargar móviles
+    if (now - lastScanMs >= 100 && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+      lastScanMs = now;
+      try {
+        // 1. Intento universal con jsQR (funciona en Android, iPhone Safari y PC)
+        if (typeof window.jsQR === 'function') {
+          const maxDim = 640;
+          const scale = Math.min(1, maxDim / Math.max(videoEl.videoWidth, videoEl.videoHeight));
+          const w = Math.floor(videoEl.videoWidth * scale);
+          const h = Math.floor(videoEl.videoHeight * scale);
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
           }
-        } else if (typeof window.jsQR === 'function') {
-          canvas.width = videoEl.videoWidth;
-          canvas.height = videoEl.videoHeight;
-          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const result = window.jsQR(img.data, img.width, img.height);
+          ctx.drawImage(videoEl, 0, 0, w, h);
+          const img = ctx.getImageData(0, 0, w, h);
+          const result = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
           if (result && result.data) {
             stop();
             onCode?.(result.data);
             return;
           }
         }
+
+        // 2. Respaldo nativo BarcodeDetector
+        if (detector) {
+          const codes = await detector.detect(videoEl);
+          if (codes && codes.length > 0 && codes[0].rawValue) {
+            stop();
+            onCode?.(codes[0].rawValue);
+            return;
+          }
+        }
+      } catch {
+        // Seguir intentando en el siguiente frame
       }
-    } catch {
-      // Continuar intentando en el siguiente frame
     }
 
     if (active) {
@@ -87,4 +99,3 @@ export async function startQrScanner(videoEl, { onCode, onError }) {
   rafId = requestAnimationFrame(scanFrame);
   return { stop };
 }
-

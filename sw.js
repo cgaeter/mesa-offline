@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v4';
+const CACHE_NAME = 'mesa-offline-v5';
 
 const APP_SHELL = [
   './',
@@ -6,6 +6,8 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon.svg',
   './styles/base.css',
+  './vendor/qrcode.min.js',
+  './vendor/jsQR.js',
   './vendor/qr-gen.js',
   './core/app.js',
   './core/registry.js',

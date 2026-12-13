@@ -257,7 +257,7 @@ function renderLauncher() {
 
   appEl.innerHTML = `
     <div class="topbar">
-      <div class="topbar-title">🎲 Mesa Offline</div>
+      <div class="topbar-title">🎲 Mesa Offline <span class="badge" style="font-size: 0.7rem;">v5</span></div>
       <span class="badge badge-offline">${onlineBadge}</span>
     </div>
 

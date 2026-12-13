@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v5';
+const CACHE_NAME = 'mesa-offline-v6';
 
 const APP_SHELL = [
   './',
@@ -18,7 +18,10 @@ const APP_SHELL = [
   './core/rules-modal.js',
   './games/duelo-cartas/index.js',
   './games/duelo-cartas/rules.js',
-  './games/duelo-cartas/ui.js'
+  './games/duelo-cartas/ui.js',
+  './games/panel-cruzado/index.js',
+  './games/panel-cruzado/rules.js',
+  './games/panel-cruzado/ui.js'
 ];
 
 self.addEventListener('install', (event) => {

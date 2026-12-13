@@ -47,6 +47,9 @@ export class WebRTCQRAdapter {
     this.hostPc = null;
     this.hostChannel = null;
 
+    // Reloj autoritativo del Host (para juegos en tiempo real con tickIntervalMs)
+    this.tickTimer = null;
+
     this.listeners = new Set();
     this.lobbyListeners = new Set();
   }
@@ -189,12 +192,32 @@ export class WebRTCQRAdapter {
   }
 
   // --- Inicio y ejecución de partida ---
-  async start(gameModule) {
+  async start(gameModule, options = {}) {
     if (this.role !== 'host') return;
     this.cancelPendingInvite();
     this.gameModule = gameModule;
-    this.state = gameModule.createInitialState(this.lobbyPlayers);
+    this.state = gameModule.createInitialState(this.lobbyPlayers, options);
     this._syncAll();
+    this._startTickLoop();
+  }
+
+  _startTickLoop() {
+    this._stopTickLoop();
+    const interval = Number(this.gameModule?.tickIntervalMs || 0);
+    if (this.role !== 'host' || interval <= 0) return;
+
+    this.tickTimer = setInterval(() => {
+      if (this.state && this.state.meta?.phase === 'playing') {
+        this._applyHostAction('_host', { type: 'TICK', payload: { dtMs: interval } });
+      }
+    }, interval);
+  }
+
+  _stopTickLoop() {
+    if (this.tickTimer) {
+      clearInterval(this.tickTimer);
+      this.tickTimer = null;
+    }
   }
 
   dispatch(action) {
@@ -230,7 +253,7 @@ export class WebRTCQRAdapter {
         );
         this._broadcastLobby();
         this._emitLobby();
-      } else if (msg.type === 'ACTION' && msg.action) {
+      } else if (msg.type === 'ACTION' && msg.action && msg.action.type !== 'TICK') {
         this._applyHostAction(guestId, msg.action);
       }
     } catch {
@@ -318,6 +341,7 @@ export class WebRTCQRAdapter {
   }
 
   destroy() {
+    this._stopTickLoop();
     this.cancelPendingInvite();
     for (const peer of this.peers.values()) {
       try {

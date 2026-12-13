@@ -13,6 +13,7 @@ const uiState = {
   screen: 'launcher', // 'launcher' | 'lobby' | 'qr-host' | 'qr-guest' | 'playing'
   selectedGame: null,
   selectedMode: 'pass-and-play', // 'pass-and-play' | 'webrtc-qr'
+  selectedDifficulty: 'normal',
   playerNames: ['Jugador 1', 'Jugador 2'],
   localName: 'Jugador 1',
   adapter: null,
@@ -95,7 +96,9 @@ function openLobby(game) {
   closeRulesModal();
   teardownAdapter();
   uiState.selectedGame = game;
-  uiState.selectedMode = 'pass-and-play';
+  const supportedModes = game.modes || ['pass-and-play', 'webrtc-qr'];
+  uiState.selectedMode = supportedModes.includes('pass-and-play') ? 'pass-and-play' : 'webrtc-qr';
+  uiState.selectedDifficulty = game.defaultDifficulty || game.difficulties?.[0]?.id || 'normal';
   uiState.screen = 'lobby';
   const defaultCount = Math.max(game.minPlayers, 2);
   uiState.playerNames = Array.from({ length: defaultCount }, (_, i) => `Jugador ${i + 1}`);
@@ -257,7 +260,7 @@ function renderLauncher() {
 
   appEl.innerHTML = `
     <div class="topbar">
-      <div class="topbar-title">🎲 Mesa Offline <span class="badge" style="font-size: 0.7rem;">v5</span></div>
+      <div class="topbar-title">🎲 Mesa Offline <span class="badge" style="font-size: 0.7rem;">v6</span></div>
       <span class="badge badge-offline">${onlineBadge}</span>
     </div>
 
@@ -325,7 +328,10 @@ function renderLobby() {
   const game = uiState.selectedGame;
   if (!game) return goLauncher();
 
-  const isLocal = uiState.selectedMode === 'pass-and-play';
+  const supportedModes = game.modes || ['pass-and-play', 'webrtc-qr'];
+  const supportsLocal = supportedModes.includes('pass-and-play');
+  const supportsQr = supportedModes.includes('webrtc-qr');
+  const isLocal = uiState.selectedMode === 'pass-and-play' && supportsLocal;
   const canAdd = uiState.playerNames.length < game.maxPlayers;
   const canRemove = uiState.playerNames.length > game.minPlayers;
 
@@ -341,11 +347,11 @@ function renderLobby() {
     <div class="panel">
       <strong>Modo de juego</strong>
       <div class="mode-grid">
-        <button type="button" class="mode-option ${isLocal ? 'selected' : ''}" id="btn-mode-local">
+        <button type="button" class="mode-option ${isLocal ? 'selected' : ''}" id="btn-mode-local" ${supportsLocal ? '' : 'disabled'}>
           <strong>📱 1 Teléfono</strong>
-          <span class="muted" style="font-size: 0.78rem;">Pass & Play (Modo Avión)</span>
+          <span class="muted" style="font-size: 0.78rem;">${supportsLocal ? 'Pass & Play (Modo Avión)' : 'Solo multiteléfono'}</span>
         </button>
-        <button type="button" class="mode-option ${!isLocal ? 'selected' : ''}" id="btn-mode-qr">
+        <button type="button" class="mode-option ${!isLocal ? 'selected' : ''}" id="btn-mode-qr" ${supportsQr ? '' : 'disabled'}>
           <strong>📡 Varios (QR)</strong>
           <span class="muted" style="font-size: 0.78rem;">Hotspot / Wi-Fi sin internet</span>
         </button>
@@ -499,6 +505,19 @@ function renderQrHost() {
     </div>
 
     ${!offerCode ? `
+      ${game.difficulties?.length ? `
+        <div class="panel">
+          <strong>Nivel de dificultad</strong>
+          <div class="diff-grid">
+            ${game.difficulties.map((d) => `
+              <button type="button" class="mode-option ${uiState.selectedDifficulty === d.id ? 'selected' : ''}" data-diff-id="${escapeHtml(d.id)}" style="padding: 10px 8px;">
+                <strong style="font-size: 0.9rem;">${escapeHtml(d.label)}</strong>
+                <span class="muted" style="font-size: 0.72rem;">${escapeHtml(d.desc)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
       <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto;">
         ${canInviteMore ? `
           <button type="button" class="btn btn-primary btn-block" id="btn-gen-offer" style="min-height: 54px;">
@@ -621,8 +640,15 @@ function renderQrHost() {
     renderQrHost();
   });
 
+  appEl.querySelectorAll('[data-diff-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.selectedDifficulty = btn.dataset.diffId;
+      renderQrHost();
+    });
+  });
+
   document.getElementById('btn-host-start')?.addEventListener('click', () => {
-    uiState.adapter.start(game);
+    uiState.adapter.start(game, { difficulty: uiState.selectedDifficulty });
   });
 }
 

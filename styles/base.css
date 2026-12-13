@@ -943,6 +943,153 @@ button {
   line-height: 1.35;
 }
 
+/* Game: Código Robado */
+.cr-history {
+  flex: 1;
+  min-height: 110px;
+  max-height: 36dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: #0b1220;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
+.cr-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 10px;
+}
+
+.cr-history-row.is-spy {
+  border-color: rgba(168, 85, 247, 0.55);
+  background: rgba(168, 85, 247, 0.1);
+}
+
+.cr-row-pegs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cr-row-clues {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cr-action-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cr-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.cr-tab {
+  min-height: 40px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cr-tab.selected {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+
+.cr-slots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.cr-slot-btn {
+  background: transparent;
+  padding: 0;
+  border-radius: 999px;
+}
+
+.cr-palette {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cr-peg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 900;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.cr-peg-sm {
+  width: 28px;
+  height: 28px;
+  font-size: 0.82rem;
+}
+
+.cr-peg-md {
+  width: 46px;
+  height: 46px;
+  font-size: 1.15rem;
+}
+
+.cr-peg-empty {
+  background: #0b1220;
+  border: 2px dashed var(--border);
+  color: var(--muted);
+}
+
+.cr-peg-disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.cr-peg-selected {
+  outline: 3px solid #f8fafc;
+  transform: scale(1.08);
+}
+
+.cr-col-red { background: #dc2626; }
+.cr-col-blue { background: #2563eb; }
+.cr-col-green { background: #16a34a; }
+.cr-col-yellow { background: #eab308; color: #0f172a; text-shadow: none; }
+.cr-col-purple { background: #9333ea; }
+.cr-col-orange { background: #ea580c; }
+.cr-col-cyan { background: #06b6d4; color: #082f49; text-shadow: none; }
+
+
 
 
 

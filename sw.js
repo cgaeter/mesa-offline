@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v7';
+const CACHE_NAME = 'mesa-offline-v9';
 
 const APP_SHELL = [
   './',
@@ -21,7 +21,13 @@ const APP_SHELL = [
   './games/duelo-cartas/ui.js',
   './games/panel-cruzado/index.js',
   './games/panel-cruzado/rules.js',
-  './games/panel-cruzado/ui.js'
+  './games/panel-cruzado/ui.js',
+  './games/la-conquista/index.js',
+  './games/la-conquista/rules.js',
+  './games/la-conquista/ui.js',
+  './games/codigo-robado/index.js',
+  './games/codigo-robado/rules.js',
+  './games/codigo-robado/ui.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -51,7 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('/sw.js')) return;
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {

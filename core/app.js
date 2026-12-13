@@ -6,7 +6,7 @@ import { isCameraQrSupported, startQrScanner } from './qr-scanner.js';
 import { openRulesModal, closeRulesModal } from './rules-modal.js';
 
 const AVATARS = ['🦊', '🐙', '🦉', '🐸', '🦁', '🐼'];
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 
 const appEl = document.getElementById('app');
 
@@ -90,21 +90,23 @@ async function checkAndApplyUpdate() {
     uiState.updateType = 'ok';
     renderLauncher();
 
-    if (swRegistration) {
-      await swRegistration.update();
-    } else if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      await reg?.update();
+    // 1. Anular todos los Service Workers viejos (equivale a "Anular registro" manual)
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
     }
 
+    // 2. Vaciar todas las cachés locales
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(keys.map((k) => caches.delete(k)));
     }
 
+    // 3. Navegación limpia con cache-buster para forzar descarga fresca desde GitHub Pages
+    const cleanUrl = `${window.location.origin}${window.location.pathname}?v=${Date.now()}`;
     setTimeout(() => {
-      window.location.reload();
-    }, 600);
+      window.location.replace(cleanUrl);
+    }, 400);
   } catch {
     uiState.checkingUpdate = false;
     uiState.updateStatus = '⚠️ No se pudo comprobar actualizaciones. Intenta de nuevo.';

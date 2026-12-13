@@ -232,11 +232,14 @@ function buildMatrix(codewords, version) {
     setModule(i, 6, i % 2 === 0);
   }
 
-  // Alignment patterns
+  // Alignment patterns (omitir solo las 3 esquinas con Finder, NO las que cruzan Timing)
   const centers = ALIGNMENT_CENTERS[version];
+  const lastCenter = centers[centers.length - 1];
   for (const r of centers) {
     for (const c of centers) {
-      if (isFunc[r][c]) continue;
+      if ((r === 6 && c === 6) || (r === 6 && c === lastCenter) || (r === lastCenter && c === 6)) {
+        continue;
+      }
       for (let dr = -2; dr <= 2; dr += 1) {
         for (let dc = -2; dc <= 2; dc += 1) {
           const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;

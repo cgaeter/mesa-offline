@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mesa-offline-v3';
+const CACHE_NAME = 'mesa-offline-v4';
 
 const APP_SHELL = [
   './',
